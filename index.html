@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Entur Avgangstider</title>
+  <style>
+    *,::before,::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:system-ui,-apple-system,'Segoe UI',Arial,sans-serif;background:#f7f5f0;color:#18181b;line-height:1.5}
+    .app{min-height:100vh;display:flex;flex-direction:column}
+    .topbar{position:sticky;top:0;z-index:30;background:#fffc;backdrop-filter:blur(12px);border-bottom:1px solid #e4e4e7;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;font-size:13px}
+    .mark{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#18181b;color:#fff;font-size:13px;letter-spacing:0}
+    .topbadge{font-size:11px;color:#a1a1aa;font-weight:600}
+    .main{padding:24px;max-width:1280px;margin:0 auto;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;flex:1}
+    @media(max-width:860px){.main{grid-template-columns:1fr;padding:16px;gap:20px}}
+
+    /* Favorites */
+    .favs{display:flex;flex-direction:column;gap:12px}
+    .favs-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:#71717a;padding:0 4px}
+    .fav-empty{background:#fff;border-radius:24px;border:1px solid #e4e4e7;padding:40px 24px;text-align:center;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+    .fav-empty .star{font-size:40px;line-height:1}
+    .fav-empty h3{font-size:16px;font-weight:800;color:#18181b}
+    .fav-empty p{font-size:13px;color:#a1a1aa;max-width:280px;line-height:1.55}
+    .fav-card{background:#fff;border-radius:20px;border:1px solid #e4e4e7;overflow:hidden;transition:box-shadow .15s}
+    .fav-card:hover{box-shadow:0 4px 20px #18181b0d}
+    .fav-head{width:100%;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:0;border:0;cursor:pointer;font:inherit;text-align:left;gap:10px;color:inherit}
+    .fav-head:hover{background:#fafaf9}
+    .fav-head-info{min-width:0;flex:1}
+    .fav-head-title{font-weight:800;font-size:14px;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .fav-head-title .fl*{color:#eab308;flex-shrink:0}
+    .fav-head-sub{font-size:11px;color:#a1a1aa;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .fav-head-chev{flex-shrink:0;color:#a1a1aa;transition:transform .2s}
+    .fav-head-chev.open{transform:rotate(180deg)}
+    .fav-body{border-top:1px solid #f4f4f5}
+    .fav-dep{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid #fafafa}
+    .fav-dep:last-of-type{border-bottom:0}
+    .fav-dep-time{text-align:right;min-width:64px;flex-shrink:0}
+    .fav-dep-time .t{font-size:20px;font-weight:950;letter-spacing:-.05em;line-height:1}
+    .fav-dep-time .r{font-size:10px;font-weight:800;color:#10b981;text-transform:uppercase;margin-top:2px}
+    .fav-dep-info{min-width:0;flex:1}
+    .fav-dep-line{display:inline-block;padding:2px 8px;border-radius:999px;background:#d1fae5;color:#065f46;font-size:10px;font-weight:800;text-transform:uppercase;margin-bottom:2px}
+    .fav-dep-stop{font-size:12px;color:#71717a;font-weight:600}
+    .fav-dep-arrival{font-size:11px;color:#a1a1aa;margin-top:1px}
+    .fav-dep-change{font-size:11px;color:#d97706;font-weight:700;margin-left:6px}
+    .fav-transfer{margin:4px 0 4px 76px;padding:8px 0 8px 16px;border-left:2px solid #fde68a;font-size:11px}
+    .fav-transfer .xfer-label{color:#d97706;font-weight:800;font-size:10px;text-transform:uppercase;margin-bottom:3px}
+    .fav-transfer .xfer-line{display:inline-block;padding:1px 6px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:800;font-size:10px;text-transform:uppercase;margin-right:4px}
+    .fav-transfer .xfer-detail{color:#71717a;margin-top:2px}
+    .fav-transfer .xfer-detail b{color:#3f3f46}
+    .fav-actions{display:flex;justify-content:space-between;padding:10px 16px;background:#fafaf9;border-top:1px solid #f4f4f5}
+    .fav-actions button{font:inherit;font-size:11px;font-weight:700;border:0;background:0;cursor:pointer;padding:4px 0}
+    .fav-actions .ref{color:#71717a}
+    .fav-actions .ref:hover{color:#18181b}
+    .fav-actions .del{color:#f87171}
+    .fav-actions .del:hover{color:#dc2626}
+    .fav-loading{text-align:center;padding:24px;color:#a1a1aa;font-size:13px;font-weight:600}
+    .fav-error{padding:12px 16px;background:#fef2f2;color:#991b1b;font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+    .fav-error button{font:inherit;font-size:11px;font-weight:800;text-decoration:underline;cursor:pointer;background:0;border:0;color:inherit}
+
+    /* Search */
+    .search h1{font-size:clamp(28px,4vw,44px);font-weight:950;letter-spacing:-.05em;line-height:1.05;margin-bottom:4px}
+    .search .sub{color:#71717a;font-size:14px;margin-bottom:20px;line-height:1.5}
+    .search-card{background:#fff;border-radius:24px;border:1px solid #e4e4e7;padding:20px}
+    .fields{display:grid;grid-template-columns:1fr 48px 1fr;gap:10px;align-items:end}
+    @media(max-width:500px){.fields{grid-template-columns:1fr}.fields .swap-btn{justify-self:center;width:100%}}
+    .field{position:relative}
+    .field label{display:block;margin-bottom:6px;font-weight:800;font-size:12px;color:#52525b;text-transform:uppercase;letter-spacing:.04em}
+    .field input{width:100%;height:48px;border:1px solid #d4d4d8;border-radius:14px;background:#fafafa;padding:0 14px;font:inherit;font-weight:600;font-size:14px;transition:border-color .15s,box-shadow .15s}
+    .field input:focus{outline:none;border-color:#18181b;box-shadow:0 0 0 4px #10b98122;background:#fff}
+    .field input::placeholder{color:#a1a1aa;font-weight:500}
+    .swap-btn{height:48px;width:48px;border-radius:14px;border:1px solid #d4d4d8;background:#fff;font-size:18px;font-weight:900;color:#71717a;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+    .swap-btn:hover{border-color:#18181b;color:#18181b}
+    .sugs{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:20;overflow:hidden;border-radius:14px;background:#fff;border:1px solid #e4e4e7;box-shadow:0 16px 48px #18181b1a}
+    .sugs button{display:block;width:100%;border:0;border-bottom:1px solid #f4f4f5;border-radius:0;text-align:left;padding:12px 14px;cursor:pointer;font:inherit;background:0}
+    .sugs button:hover{background:#ecfdf5}
+    .sugs button strong{display:block;font-size:13px;font-weight:700;color:#18181b}
+    .sugs button small{display:block;font-size:11px;color:#a1a1aa;font-weight:600;margin-top:2px}
+    .btn-primary{width:100%;margin-top:14px;height:46px;border:0;border-radius:14px;background:#18181b;color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer;transition:background .15s,opacity .15s}
+    .btn-primary:hover{background:#27272a}
+    .btn-primary:disabled{opacity:.5;cursor:not-allowed}
+    .btn-fav{margin-top:14px;width:100%;height:40px;border:1px solid #d4d4d8;border-radius:14px;background:#fff;font:inherit;font-weight:700;font-size:13px;cursor:pointer;color:#52525b;transition:all .15s}
+    .btn-fav:hover{border-color:#18181b;color:#18181b}
+    .btn-fav.saved{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
+    .search-error{margin-top:12px;padding:14px;border-radius:14px;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;font-size:13px;font-weight:600}
+    .search-idle{margin-top:16px;text-align:center;color:#a1a1aa;font-size:13px;font-weight:600}
+    .results-header{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}
+    .results-header h3{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:#71717a}
+    .results-list{border:1px solid #e4e4e7;border-radius:16px;overflow:hidden}
+    .trip-row{padding:14px;border-bottom:1px solid #f4f4f5;display:flex;align-items:flex-start;gap:12px;transition:background .1s}
+    .trip-row:last-child{border-bottom:0}
+    .trip-row:hover{background:#fafaf9}
+    .trip-time{text-align:right;min-width:64px;flex-shrink:0}
+    .trip-time .t{font-size:22px;font-weight:950;letter-spacing:-.05em;line-height:1}
+    .trip-time .r{font-size:10px;font-weight:800;color:#10b981;text-transform:uppercase;margin-top:1px}
+    .trip-line{display:inline-block;padding:2px 8px;border-radius:999px;background:#d1fae5;color:#065f46;font-size:10px;font-weight:800;text-transform:uppercase}
+    .trip-route{font-weight:700;font-size:13px;margin:4px 0 2px}
+    .trip-meta{font-size:12px;color:#71717a;font-weight:500}
+    .trip-meta .chg{color:#d97706;font-weight:700}
+
+    /* scrollbar */
+    ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#d4d4d8;border-radius:20px}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="mark">E</span>Entur Avgangstider</div>
+      <span class="topbadge">Sanntidsdata fra Entur</span>
+    </header>
+    <main class="main">
+      <section id="favs" class="favs">
+        <div class="favs-title">Dine favoritter</div>
+        <div class="fav-empty" id="favEmpty">
+          <span class="star">☆</span>
+          <h3>Ingen favoritter</h3>
+          <p>Søk etter en rute til høyre og trykk «Lagre favoritt» for å legge den til her. Du vil da se kommende avgangstider for favorittene dine.</p>
+        </div>
+      </section>
+      <section class="search">
+        <h1>Finn avganger<br>i hele Norge</h1>
+        <p class="sub">Søk etter kollektivavganger mellom to steder. Bruk autofullfør for å finne holdeplasser, stasjoner eller adresser.</p>
+        <div class="search-card">
+          <form id="form" autocomplete="off">
+            <div class="fields">
+              <div class="field" id="fromField">
+                <label for="from">Fra</label>
+                <input id="from" placeholder="Søk etter sted...">
+                <div id="fromSugs" class="sugs" hidden></div>
+              </div>
+              <button id="swapBtn" class="swap-btn" type="button" title="Bytt om">⇄</button>
+              <div class="field" id="toField">
+                <label for="to">Til</label>
+                <input id="to" placeholder="Søk etter sted...">
+                <div id="toSugs" class="sugs" hidden></div>
+              </div>
+            </div>
+            <button id="searchBtn" class="btn-primary" type="submit">Søk avganger</button>
+          </form>
+          <button id="favBtn" class="btn-fav" hidden>☆ Lagre favoritt</button>
+          <div id="searchOut"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function(){
+      const GEOCODER='https://api.entur.io/geocoder/v1/autocomplete';
+      const PLANNER='https://api.entur.io/journey-planner/v3/graphql';
+      const CLIENT='entur-avgangstider-1';
+
+      let fromPlace=null, toPlace=null, trips=null;
+      let fromTimer, toTimer, fromAbort, toAbort;
+      const favs=getFavs();
+
+      const $=id=>document.getElementById(id);
+      const E={from:$('from'),to:$('to'),fromSugs:$('fromSugs'),toSugs:$('toSugs'),searchBtn:$('searchBtn'),swapBtn:$('swapBtn'),favBtn:$('favBtn'),searchOut:$('searchOut'),favs:$('favs'),favEmpty:$('favEmpty'),form:$('form')};
+
+      function getFavs(){try{return JSON.parse(localStorage.getItem('entur-favs')||'[]');}catch{return [];}}
+      function saveFavs(){localStorage.setItem('entur-favs',JSON.stringify(favs));}
+
+      // ---- API ----
+      function gql(v){return'"'+v.replace(/\\/g,'\\\\').replace(/"/g,'\\"').replace(/[\n\r]/g,' ')+'"';}
+      function locIn(p){return p.id&&p.id.startsWith('NSR:StopPlace:')?`{place:${gql(p.id)},name:${gql(p.label)}}`:`{coordinates:{latitude:${p.coordinates.lat},longitude:${p.coordinates.lon}},name:${gql(p.label)}}`;}
+
+      async function getPlaces(text,signal){
+        const u=new URL(GEOCODER);
+        u.searchParams.set('text',text);u.searchParams.set('lang','no');u.searchParams.set('size','6');u.searchParams.set('boundary.country','NOR');
+        const r=await fetch(u,{headers:{'ET-Client-Name':CLIENT},signal});
+        if(!r.ok)throw new Error('Geocoder-feil ('+r.status+')');
+        const d=await r.json();const seen=new Set();
+        return(d.features||[]).map(f=>{
+          const pr=f.properties||{},c=f.geometry&&f.geometry.coordinates;
+          if(!c||!isFinite(c[0])||!isFinite(c[1]))return null;
+          const region=pr.locality||pr.county||pr.region,label=pr.label||[pr.name,region].filter(Boolean).join(', ');
+          if(!label)return null;
+          return{id:pr.id||pr.gid||label,label,layer:pr.layer,category:Array.isArray(pr.category)?pr.category.join(', '):(pr.category||''),coordinates:{lon:c[0],lat:c[1]}};
+        }).filter(Boolean).filter(p=>{const k=p.id+'-'+p.label;if(seen.has(k))return false;seen.add(k);return true;});
+      }
+
+      async function getTrips(from,to){
+        const q=`{trip(from:${locIn(from)},to:${locIn(to)},numTripPatterns:6){tripPatterns{startTime duration walkDistance legs{mode distance expectedStartTime expectedEndTime fromPlace{name}toPlace{name}line{id name publicCode authority{name}}fromEstimatedCall{realtime aimedDepartureTime expectedDepartureTime actualDepartureTime quay{id name}}toEstimatedCall{aimedDepartureTime expectedDepartureTime actualDepartureTime quay{id name}}}}}}`;
+        const r=await fetch(PLANNER,{method:'POST',headers:{'Content-Type':'application/json','ET-Client-Name':CLIENT},body:JSON.stringify({query:q})});
+        if(!r.ok)throw new Error('Planlegger-feil ('+r.status+')');
+        const p=await r.json();
+        if(p.errors&&p.errors.length)throw new Error(p.errors.map(e=>e.message).filter(Boolean).join(' ')||'GraphQL-feil');
+        return(p.data&&p.data.trip&&p.data.trip.tripPatterns)||[];
+      }
+
+      // ---- Formatters ----
+      function fmtTime(v){if(!v)return'--:--';const d=new Date(v);return isNaN(d.getTime())?'--:--':d.toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'});}
+      function relTime(v){if(!v)return'';const m=Math.round((Date.parse(v)-Date.now())/60000);if(!isFinite(m))return'';if(m<-1)return'Reist';if(m<=0)return'Nå';return m===1?'Om 1 min':'Om '+m+' min';}
+      function durStr(s){const m=Math.max(1,Math.round(s/60)),h=Math.floor(m/60),r=m%60;return h&&r?h+'t '+r+'m':h?h+'t':m+' min';}
+      function modeName(m){const mp={air:'Fly',bus:'Buss',coach:'Ekspressbuss',foot:'Gange',metro:'T-bane',rail:'Tog',tram:'Trikk',water:'Ferge'};return mp[(m||'').toLowerCase()]||m;}
+      function isTransit(l){const m=String(l.mode||'').toLowerCase();return!!l.line||(m!=='foot'&&m!=='walk');}
+      function legTitle(l){const c=l.line&&l.line.publicCode,n=l.line&&l.line.name;return c&&n?c+' '+n:c||n||modeName(l.mode);}
+      function depStop(l){return(l.fromEstimatedCall&&l.fromEstimatedCall.quay&&l.fromEstimatedCall.quay.name)||(l.fromPlace&&l.fromPlace.name)||'Ukjent';}
+      function arrStop(l){return(l.toEstimatedCall&&l.toEstimatedCall.quay&&l.toEstimatedCall.quay.name)||(l.toPlace&&l.toPlace.name)||'Ukjent';}
+      function depTime(l,fallback){return(l.fromEstimatedCall&&(l.fromEstimatedCall.actualDepartureTime||l.fromEstimatedCall.expectedDepartureTime))||l.expectedStartTime||fallback;}
+      function esc(v){return String(v||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+      // ---- Suggestions ----
+      function suggest(field,value){
+        clearTimeout(field==='from'?fromTimer:toTimer);
+        const abort=field==='from'?fromAbort:toAbort;
+        if(abort)abort.abort();
+        const box=field==='from'?E.fromSugs:E.toSugs;
+        if(value.trim().length<2){box.hidden=true;return;}
+        const timer=setTimeout(async()=>{
+          const c=new AbortController();
+          if(field==='from'){fromAbort=c;}else{toAbort=c;}
+          try{showSugs(field,await getPlaces(value.trim(),c.signal));}catch(e){if(e.name!=='AbortError'){box.hidden=true;}}
+        },250);
+        if(field==='from'){fromTimer=timer;}else{toTimer=timer;}
+      }
+      function showSugs(field,places){
+        const box=field==='from'?E.fromSugs:E.toSugs;
+        box.innerHTML='';
+        if(!places.length){box.hidden=true;return;}
+        places.forEach((p,i)=>{
+          const b=document.createElement('button');b.type='button';
+          b.innerHTML=`<strong>${esc(p.label)}</strong><small>${esc([p.layer,p.category].filter(Boolean).join(' · ')||'Norge')}</small>`;
+          b.onclick=()=>select(field,p);
+          box.appendChild(b);
+        });
+        box.hidden=false;
+      }
+      function select(field,place){
+        if(field==='from'){fromPlace=place;E.from.value=place.label;}else{toPlace=place;E.to.value=place.label;}
+        hideSugs(field);
+        updateFavBtn();
+      }
+      function hideSugs(field){
+        if(!field||field==='from')E.fromSugs.hidden=true;
+        if(!field||field==='to')E.toSugs.hidden=true;
+      }
+
+      // ---- Search ----
+      async function search(e){
+        e.preventDefault();
+        const fq=E.from.value.trim(),tq=E.to.value.trim();
+        if(!fq||!tq){E.searchOut.innerHTML='<div class="search-error">Fyll ut både Fra og Til.</div>';return;}
+        E.searchBtn.disabled=true;E.searchBtn.textContent='Søker...';
+        E.searchOut.innerHTML='';
+        E.favBtn.hidden=true;
+        trips=null;
+        try{
+          let fp=fromPlace,tp=toPlace;
+          if(!fp)fp=(await getPlaces(fq))[0];
+          if(!tp)tp=(await getPlaces(tq))[0];
+          if(!fp)throw new Error('Fant ikke «'+esc(fq)+'». Prøv et mer presist stedsnavn.');
+          if(!tp)throw new Error('Fant ikke «'+esc(tq)+'». Prøv et mer presist stedsnavn.');
+          fromPlace=fp;toPlace=tp;
+          E.from.value=fp.label;E.to.value=tp.label;
+          trips=await getTrips(fp,tp);
+          renderTrips();
+          updateFavBtn();
+        }catch(err){
+          E.searchOut.innerHTML='<div class="search-error">'+esc(err.message||'Kunne ikke hente avganger.')+'</div>';
+          trips=null;E.favBtn.hidden=true;
+        }finally{
+          E.searchBtn.disabled=false;E.searchBtn.textContent='Søk avganger';
+        }
+      }
+      function renderTrips(){
+        if(!trips||!trips.length){E.searchOut.innerHTML='<div class="search-idle">Ingen avganger funnet.</div>';return;}
+        E.searchOut.innerHTML=`
+          <div class="results-header"><h3>${trips.length} avgang${trips.length!==1?'er':''}</h3></div>
+          <div class="results-list">${trips.map(p=>renderTrip(p)).join('')}</div>`;
+      }
+      function renderTrip(p){
+        const transit=p.legs.filter(isTransit),leg=transit[0]||p.legs[0];
+        const start=depTime(leg,p.startTime),end=p.legs[p.legs.length-1].expectedEndTime;
+        const changes=Math.max(transit.length-1,0);
+        return`<div class="trip-row"><div class="trip-time"><div class="t">${fmtTime(start)}</div><div class="r">${relTime(start)}</div></div><div><span class="trip-line">${esc(legTitle(leg))}</span><div class="trip-route">${esc(depStop(leg))} → ${esc(arrStop(leg))}</div><div class="trip-meta">Ankomst ${fmtTime(end)} · ${durStr(p.duration)}${changes?` <span class="chg">· ${changes} bytte${changes!==1?'r':''}</span>`:''}</div></div></div>`;
+      }
+      function updateFavBtn(){
+        if(!fromPlace||!toPlace||!trips||!trips.length){E.favBtn.hidden=true;return;}
+        const exists=favs.some(f=>f.from.id===fromPlace.id&&f.to.id===toPlace.id);
+        E.favBtn.hidden=false;
+        if(exists){E.favBtn.className='btn-fav saved';E.favBtn.textContent='✓ Lagt til som favoritt';E.favBtn.onclick=null;}
+        else{E.favBtn.className='btn-fav';E.favBtn.textContent='☆ Lagre favoritt';E.favBtn.onclick=addFav;}
+      }
+      function addFav(){
+        if(!fromPlace||!toPlace)return;
+        if(favs.some(f=>f.from.id===fromPlace.id&&f.to.id===toPlace.id))return;
+        favs.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),from:fromPlace,to:toPlace,addedAt:new Date().toISOString()});
+        saveFavs();renderFavs();updateFavBtn();
+      }
+      function removeFav(id){
+        const idx=favs.findIndex(f=>f.id===id);
+        if(idx<0)return;
+        favs.splice(idx,1);saveFavs();renderFavs();
+        updateFavBtn();
+      }
+
+      // ---- Favorites ----
+      const favDataCache={};
+      const favFetching=new Set();
+
+      async function loadFavData(fav){
+        if(favFetching.has(fav.id))return;
+        favFetching.add(fav.id);
+        try{
+          const t=await getTrips(fav.from,fav.to);
+          favDataCache[fav.id]={trips:t,fetchedAt:Date.now(),error:null};
+        }catch(err){
+          favDataCache[fav.id]={trips:favDataCache[fav.id]?favDataCache[fav.id].trips:[],fetchedAt:Date.now(),error:err.message||'Kunne ikke hente avganger.'};
+        }finally{favFetching.delete(fav.id);}
+        renderFavs();
+      }
+
+      function renderFavs(){
+        E.favs.innerHTML='';
+        if(!favs.length){
+          E.favs.innerHTML=`<div class="favs-title">Dine favoritter</div>
+            <div class="fav-empty"><span class="star">☆</span><h3>Ingen favoritter</h3><p>Søk etter en rute til høyre og trykk «Lagre favoritt» for å legge den til her. Du vil da se kommende avgangstider for favorittene dine.</p></div>`;
+          return;
+        }
+        const title=document.createElement('div');title.className='favs-title';title.textContent='Dine favoritter ('+favs.length+')';
+        E.favs.appendChild(title);
+
+        favs.forEach(fav=>{
+          if(!favDataCache[fav.id])loadFavData(fav);
+          const card=document.createElement('div');card.className='fav-card';
+
+          // head
+          const head=document.createElement('button');head.className='fav-head';head.type='button';
+          head.innerHTML=`<div class="fav-head-info"><div class="fav-head-title"><span style="color:#eab308;flex-shrink:0">★</span>${esc(fav.from.label.split(',')[0])} → ${esc(fav.to.label.split(',')[0])}</div><div class="fav-head-sub">${esc(fav.from.label)} → ${esc(fav.to.label)}</div></div><svg class="fav-head-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>`;
+
+          const body=document.createElement('div');body.className='fav-body';
+          let expanded=true;
+          head.onclick=()=>{
+            expanded=!expanded;
+            body.style.display=expanded?'block':'none';
+            head.querySelector('svg').classList.toggle('open',expanded);
+          };
+
+          card.appendChild(head);
+          card.appendChild(body);
+          // initial body content
+          renderFavBody(body,fav);
+          E.favs.appendChild(card);
+        });
+      }
+
+      function renderFavBody(body,fav){
+        const d=favDataCache[fav.id];
+        if(!d){body.innerHTML='<div class="fav-loading">Henter avganger...</div>';return;}
+        if(d.error){body.innerHTML=`<div class="fav-error"><span>⚠ ${esc(d.error)}</span><button class="retry-fav">Prøv igjen</button></div>`;body.querySelector('.retry-fav').onclick=e=>{e.stopPropagation();loadFavData(fav);};return;}
+        const trips=d.trips||[];
+        if(!trips.length){body.innerHTML='<div class="fav-loading">Ingen avganger funnet akkurat nå.</div>';return;}
+
+        let html='';
+        trips.slice(0,5).forEach(t=>{
+          const transit=t.legs.filter(isTransit),first=transit[0]||t.legs[0];
+          const dp=depTime(first,t.startTime);
+          html+=`<div class="fav-dep"><div class="fav-dep-time"><div class="t">${fmtTime(dp)}</div><div class="r">${relTime(dp)}</div></div><div class="fav-dep-info"><span class="fav-dep-line">${esc(legTitle(first))}</span><div class="fav-dep-stop">${esc(depStop(first))}</div><div class="fav-dep-arrival">Ankomst ${fmtTime(t.legs[t.legs.length-1].expectedEndTime)} · ${durStr(t.duration)}${transit.length>1?`<span class="fav-dep-change">· ${transit.length-1} bytte${transit.length-2?'r':''}</span>`:''}</div></div></div>`;
+
+          // Transfer legs
+          if(transit.length>1){
+            transit.slice(1).forEach(leg=>{
+              const ldp=depTime(leg,t.startTime);
+              html+=`<div class="fav-transfer"><div class="xfer-label">↳ Bytte <span class="xfer-line">${esc(legTitle(leg))}</span></div><div class="xfer-detail">Avgang fra <b>${esc(depStop(leg))}</b> kl. <b>${fmtTime(ldp)}</b> → ${esc(arrStop(leg))}</div></div>`;
+            });
+          }
+        });
+        if(trips.length>5)html+=`<div class="fav-loading">+${trips.length-5} flere avganger</div>`;
+        html+=`<div class="fav-actions"><button class="ref">↻ Oppdater</button><button class="del">Fjern favoritt</button></div>`;
+        body.innerHTML=html;
+        body.querySelector('.ref').onclick=e=>{e.stopPropagation();loadFavData(fav);};
+        body.querySelector('.del').onclick=e=>{e.stopPropagation();removeFav(fav.id);};
+      }
+
+      // ---- Events ----
+      E.form.addEventListener('submit',search);
+      E.swapBtn.onclick=()=>{
+        const v=E.from.value,p=fromPlace;E.from.value=E.to.value;E.to.value=v;
+        fromPlace=toPlace;toPlace=p;
+        hideSugs();updateFavBtn();
+        if(trips&&fromPlace&&toPlace){getTrips(fromPlace,toPlace).then(t=>{trips=t;renderTrips();updateFavBtn();}).catch(()=>{});}
+      };
+      E.from.oninput=()=>{fromPlace=null;suggest('from',E.from.value);E.favBtn.hidden=true;trips=null;};
+      E.to.oninput=()=>{toPlace=null;suggest('to',E.to.value);E.favBtn.hidden=true;trips=null;};
+      document.addEventListener('click',e=>{if(!e.target.closest('#fromField'))E.fromSugs.hidden=true;if(!e.target.closest('#toField'))E.toSugs.hidden=true;});
+
+      // Init
+      renderFavs();
+
+      // Auto-refresh favs every 2 min
+      setInterval(()=>{
+        favs.forEach(fav=>{const d=favDataCache[fav.id];if(!d||Date.now()-d.fetchedAt>110000)loadFavData(fav);});
+      },120000);
+    })();
+  </script>
+</body>
+</html>
