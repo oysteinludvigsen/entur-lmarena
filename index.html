@@ -48,13 +48,15 @@
     .fav-body{border-top:1px solid #f4f4f5}
     .fav-dep{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border-bottom:1px solid #fafafa}
     .fav-dep:last-of-type{border-bottom:0}
-    .fav-dep-time{text-align:right;min-width:64px;flex-shrink:0}
+    .fav-dep-time{text-align:right;min-width:64px;max-width:96px;flex-shrink:0}
     .fav-dep-time .t{font-size:20px;font-weight:950;letter-spacing:-.05em;line-height:1}
-    .fav-dep-time .r{font-size:10px;font-weight:800;color:#10b981;text-transform:uppercase;margin-top:2px}
+    .fav-dep-time .r{font-size:10px;font-weight:800;color:#10b981;text-transform:uppercase;margin-top:4px;line-height:1.25}
     .fav-dep-info{min-width:0;flex:1}
     .fav-dep-line{display:inline-block;padding:2px 8px;border-radius:999px;background:#d1fae5;color:#065f46;font-size:10px;font-weight:800;text-transform:uppercase;margin-bottom:2px}
     .fav-dep-stop{font-size:12px;color:#71717a;font-weight:600}
-    .fav-dep-arrival{font-size:11px;color:#a1a1aa;margin-top:1px}
+    .fav-dep-arrival{font-size:12px;color:#3f3f46;font-weight:600;margin-top:4px}
+    .fav-dep-arrival b{color:#18181b;font-weight:800}
+    .fav-dep-arrival .dest{color:#52525b;font-weight:700}
     .fav-dep-change{font-size:11px;color:#d97706;font-weight:700;margin-left:6px}
     .fav-transfer{margin:4px 0 4px 76px;padding:8px 0 8px 16px;border-left:2px solid #fde68a;font-size:11px}
     .fav-transfer .xfer-label{color:#d97706;font-weight:800;font-size:10px;text-transform:uppercase;margin-bottom:3px}
@@ -277,7 +279,7 @@
 
       // ---- Formatters ----
       function fmtTime(v){if(!v)return'--:--';const d=new Date(v);return isNaN(d.getTime())?'--:--':d.toLocaleTimeString('nb-NO',{hour:'2-digit',minute:'2-digit'});}
-      function relTime(v){if(!v)return'';const m=Math.round((Date.parse(v)-Date.now())/60000);if(!isFinite(m))return'';if(m<-1)return'Reist';if(m<=0)return'Nå';return m===1?'Om 1 min':'Om '+m+' min';}
+      function relTime(v){if(!v)return'';const m=Math.round((Date.parse(v)-Date.now())/60000);if(!isFinite(m))return'';if(m<-1)return'Avgangstid passert';if(m<=0)return'Nå';return m===1?'Om 1 min':'Om '+m+' min';}
       function durStr(s){const m=Math.max(1,Math.round(s/60)),h=Math.floor(m/60),r=m%60;return h&&r?h+'t '+r+'m':h?h+'t':m+' min';}
       function modeName(m){const mp={air:'Fly',bus:'Buss',coach:'Ekspressbuss',foot:'Gange',metro:'T-bane',rail:'Tog',tram:'Trikk',water:'Ferge'};return mp[(m||'').toLowerCase()]||m;}
       function isTransit(l){const m=String(l.mode||'').toLowerCase();return!!l.line||(m!=='foot'&&m!=='walk');}
@@ -703,18 +705,13 @@
         wireFavIoTools(titleRow);
         E.favs.appendChild(titleRow);
 
-        const nowMs=Date.now();
         sortedFavs().forEach(fav=>{
           if(!favDataCache[fav.id])loadFavData(fav);
           const card=document.createElement('div');card.className='fav-card';
 
-          // head — viser rangering og evt. aktiv-boost
-          const eff=effectiveIndex(fav,nowMs);
-          const activeBoostSum=(fav.priorityBoosts||[]).filter(b=>isBoostActive(b,nowMs)).reduce((s,b)=>s+Math.max(0,Number(b.boost)||0),0);
-          const boostBadge=activeBoostSum>0?`<span class="fav-boost-badge" title="Aktiv prioritetsboost">⚡ −${activeBoostSum}</span>`:'';
-          const rankBadge=`<span class="fav-rank-badge" title="Effektiv rangering (base ${fav.index})">#${eff}</span>`;
           const head=document.createElement('button');head.className='fav-head';head.type='button';
-          head.innerHTML=`<div class="fav-head-info"><div class="fav-head-title"><span style="color:#eab308;flex-shrink:0">★</span>${esc(fav.from.label.split(',')[0])} → ${esc(fav.to.label.split(',')[0])}${rankBadge}${boostBadge}</div><div class="fav-head-sub">${esc(fav.from.label)} → ${esc(fav.to.label)}</div></div><svg class="fav-head-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>`;
+          head.title=`${fav.from.label} → ${fav.to.label}`;
+          head.innerHTML=`<div class="fav-head-info"><div class="fav-head-title"><span style="color:#eab308;flex-shrink:0">★</span>${esc(fav.from.label.split(',')[0])} → ${esc(fav.to.label.split(',')[0])}</div></div><svg class="fav-head-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>`;
 
           const body=document.createElement('div');body.className='fav-body';
           const expanded=favExpanded[fav.id]!==false; // default true
@@ -769,7 +766,8 @@
           const depMs=Date.parse(dp);
           const removeAtMs=isFinite(depMs)?depMs+keepMs:0;
           const depCls=isFinite(depMs)&&depMs<now?' departed':'';
-          html+=`<div class="fav-dep${depCls}" data-dep="${esc(dp||'')}" data-remove-at="${removeAtMs}"><div class="fav-dep-time"><div class="t">${fmtTime(dp)}</div><div class="r" data-rel="${esc(dp||'')}">${relTime(dp)}</div></div><div class="fav-dep-info"><span class="fav-dep-line">${esc(legTitle(first))}</span><div class="fav-dep-stop">${esc(depStop(first))}</div><div class="fav-dep-arrival">Ankomst ${fmtTime(arr)} · ${durStr(t.duration)}${transit.length>1?`<span class="fav-dep-change">· ${transit.length-1} bytte${transit.length-2?'r':''}</span>`:''}</div></div></div>`;
+          const finalArrStop=arrStop(t.legs[t.legs.length-1]);
+          html+=`<div class="fav-dep${depCls}" data-dep="${esc(dp||'')}" data-remove-at="${removeAtMs}"><div class="fav-dep-time"><div class="t">${fmtTime(dp)}</div><div class="r" data-rel="${esc(dp||'')}">${relTime(dp)}</div></div><div class="fav-dep-info"><span class="fav-dep-line">${esc(legTitle(first))}</span><div class="fav-dep-stop">${esc(depStop(first))}</div><div class="fav-dep-arrival">Ankomst <b>${fmtTime(arr)}</b> ved <span class="dest">${esc(finalArrStop)}</span> · ${durStr(t.duration)}${transit.length>1?`<span class="fav-dep-change">· ${transit.length-1} bytte${transit.length-2?'r':''}</span>`:''}</div></div></div>`;
 
           // Delstrekninger (bytter) — med live rel-tid og egen departed-tilstand
           if(transit.length>1){
