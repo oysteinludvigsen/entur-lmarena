@@ -18,6 +18,19 @@
     /* Favorites */
     .favs{display:flex;flex-direction:column;gap:12px}
     .favs-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.14em;color:#71717a;padding:0 4px}
+    .favs-title-row{display:flex;justify-content:space-between;align-items:center;padding:0 4px;gap:12px}
+    .favs-title-row .favs-title{padding:0}
+    .favs-tools{position:relative;display:flex}
+    .favs-tools .io-btn{background:0;border:0;cursor:pointer;color:#a1a1aa;padding:4px;border-radius:6px;display:flex;align-items:center;justify-content:center;transition:color .12s,background .12s}
+    .favs-tools .io-btn:hover{color:#52525b;background:#f4f4f5}
+    .favs-tools .io-btn.open{color:#18181b;background:#f4f4f5}
+    .favs-tools .io-menu{position:absolute;right:0;top:calc(100% + 4px);background:#fff;border:1px solid #e4e4e7;border-radius:10px;box-shadow:0 8px 24px #18181b1f;overflow:hidden;z-index:25;min-width:130px}
+    .favs-tools .io-menu[hidden]{display:none}
+    .favs-tools .io-menu button{display:block;width:100%;background:0;border:0;font:inherit;font-size:12px;font-weight:600;color:#3f3f46;padding:9px 12px;cursor:pointer;text-align:left;border-bottom:1px solid #f4f4f5}
+    .favs-tools .io-menu button:last-child{border-bottom:0}
+    .favs-tools .io-menu button:hover{background:#fafaf9;color:#18181b}
+    .fav-status{padding:8px 12px;background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;border-radius:10px;font-size:12px;font-weight:600;text-align:center}
+    .fav-status.error{background:#fef2f2;color:#991b1b;border-color:#fecaca}
     .fav-empty{background:#fff;border-radius:24px;border:1px solid #e4e4e7;padding:40px 24px;text-align:center;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
     .fav-empty .star{font-size:40px;line-height:1}
     .fav-empty h3{font-size:16px;font-weight:800;color:#18181b}
@@ -48,15 +61,73 @@
     .fav-transfer .xfer-line{display:inline-block;padding:1px 6px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:800;font-size:10px;text-transform:uppercase;margin-right:4px}
     .fav-transfer .xfer-detail{color:#71717a;margin-top:2px}
     .fav-transfer .xfer-detail b{color:#3f3f46}
-    .fav-actions{display:flex;justify-content:space-between;padding:10px 16px;background:#fafaf9;border-top:1px solid #f4f4f5}
+    .fav-transfer .xfer-rel{display:inline-block;font-size:10px;font-weight:800;color:#10b981;text-transform:uppercase;margin-left:4px}
+    /* Departed (passed departure, not yet arrived) */
+    .fav-dep.departed{background:#f4f4f5;opacity:.75}
+    .fav-dep.departed .fav-dep-time .t{color:#71717a}
+    .fav-dep.departed .fav-dep-time .r{color:#a1a1aa}
+    .fav-dep.departed .fav-dep-line{background:#e4e4e7;color:#52525b}
+    .fav-dep.departed .fav-dep-stop,.fav-dep.departed .fav-dep-arrival{color:#a1a1aa}
+    .fav-transfer.departed{opacity:.65;border-left-color:#d4d4d8}
+    .fav-transfer.departed .xfer-line{background:#e4e4e7;color:#52525b}
+    .fav-transfer.departed .xfer-label,.fav-transfer.departed .xfer-rel{color:#a1a1aa}
+    .fav-actions{display:flex;justify-content:space-between;padding:10px 16px;background:#fafaf9;border-top:1px solid #f4f4f5;flex-wrap:wrap;gap:8px}
     .fav-actions button{font:inherit;font-size:11px;font-weight:700;border:0;background:0;cursor:pointer;padding:4px 0}
     .fav-actions .ref{color:#71717a}
     .fav-actions .ref:hover{color:#18181b}
     .fav-actions .del{color:#f87171}
     .fav-actions .del:hover{color:#dc2626}
+    .fav-actions .cog{color:#71717a;margin-left:auto;margin-right:auto}
+    .fav-actions .cog:hover{color:#18181b}
+    .fav-actions .cog.active{color:#10b981}
     .fav-loading{text-align:center;padding:24px;color:#a1a1aa;font-size:13px;font-weight:600}
     .fav-error{padding:12px 16px;background:#fef2f2;color:#991b1b;font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
     .fav-error button{font:inherit;font-size:11px;font-weight:800;text-decoration:underline;cursor:pointer;background:0;border:0;color:inherit}
+    /* Boost badge (vist på avgangskort når rangering er midlertidig boostet) */
+    .fav-boost-badge{display:inline-flex;align-items:center;gap:4px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:3px 8px;border-radius:999px;margin-left:6px}
+    .fav-rank-badge{font-size:10px;color:#a1a1aa;font-weight:700;margin-left:6px}
+    /* Settings panel */
+    .fav-settings{padding:14px 16px;background:#fafaf9;border-top:1px solid #f4f4f5;display:flex;flex-direction:column;gap:14px}
+    .fav-settings .row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center}
+    .fav-settings .row label{font-size:11px;font-weight:800;color:#52525b;text-transform:uppercase;letter-spacing:.04em}
+    .fav-settings .row .hint{display:block;font-size:10px;color:#a1a1aa;font-weight:500;text-transform:none;letter-spacing:0;margin-top:2px}
+    .fav-settings input[type=number],.fav-settings input[type=time],.fav-settings input[type=datetime-local],.fav-settings input[type=text]{height:34px;border:1px solid #d4d4d8;border-radius:10px;background:#fff;padding:0 10px;font:inherit;font-weight:600;font-size:13px;width:90px}
+    .fav-settings input[type=text]{width:auto;flex:1;min-width:120px}
+    .fav-settings input:focus{outline:none;border-color:#18181b;box-shadow:0 0 0 3px #10b98122}
+    .fav-settings .duo{display:flex;gap:6px;align-items:center}
+    .fav-settings .duo .unit{font-size:11px;color:#71717a;font-weight:700}
+    .fav-settings h4{font-size:11px;font-weight:800;color:#52525b;text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
+    .fav-boosts{display:flex;flex-direction:column;gap:8px}
+    .fav-boost{background:#fff;border:1px solid #e4e4e7;border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .fav-boost.active{background:#fef3c7;border-color:#fde68a}
+    .fav-boost-info{font-size:12px;color:#3f3f46;font-weight:600;line-height:1.45}
+    .fav-boost-info b{color:#18181b}
+    .fav-boost-meta{font-size:10px;color:#a1a1aa;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-top:2px}
+    .fav-boost-info .active-now{color:#92400e;font-weight:800}
+    .fav-boost-actions{display:flex;gap:6px;flex-shrink:0}
+    .fav-boost-actions button{font:inherit;font-size:11px;font-weight:700;border:0;background:0;cursor:pointer;color:#71717a;padding:2px 4px}
+    .fav-boost-actions button:hover{color:#18181b}
+    .fav-boost-actions .b-del{color:#f87171}
+    .fav-boost-actions .b-del:hover{color:#dc2626}
+    .fav-boost-add{font:inherit;font-size:12px;font-weight:700;color:#10b981;background:0;border:1px dashed #a7f3d0;border-radius:10px;padding:8px;cursor:pointer;text-align:center}
+    .fav-boost-add:hover{background:#ecfdf5;border-color:#10b981}
+    /* Boost editor */
+    .fav-boost-edit{background:#fff;border:1px solid #d4d4d8;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+    .fav-boost-edit .be-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .fav-boost-edit .be-row label{font-size:11px;font-weight:800;color:#52525b;text-transform:uppercase;letter-spacing:.04em;min-width:84px}
+    .fav-boost-edit .type-toggle{display:flex;gap:0;border-radius:10px;overflow:hidden;border:1px solid #d4d4d8}
+    .fav-boost-edit .type-toggle button{font:inherit;font-size:11px;font-weight:700;background:#fff;border:0;padding:6px 10px;cursor:pointer;color:#71717a}
+    .fav-boost-edit .type-toggle button.sel{background:#18181b;color:#fff}
+    .day-picker{display:flex;gap:4px;flex-wrap:wrap}
+    .day-picker button{font:inherit;font-size:11px;font-weight:800;background:#fff;border:1px solid #d4d4d8;border-radius:8px;padding:4px 8px;cursor:pointer;color:#71717a;min-width:32px}
+    .day-picker button.sel{background:#18181b;color:#fff;border-color:#18181b}
+    .day-picker button:hover{border-color:#18181b}
+    .fav-boost-edit .be-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+    .fav-boost-edit .be-actions button{font:inherit;font-size:12px;font-weight:800;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+    .fav-boost-edit .be-actions .save{background:#18181b;color:#fff}
+    .fav-boost-edit .be-actions .save:hover{background:#27272a}
+    .fav-boost-edit .be-actions .cancel{background:#fff;color:#71717a;border:1px solid #d4d4d8}
+    .fav-boost-edit .be-actions .cancel:hover{color:#18181b;border-color:#18181b}
 
     /* Search */
     .search h1{font-size:clamp(28px,4vw,44px);font-weight:950;letter-spacing:-.05em;line-height:1.05;margin-bottom:4px}
@@ -157,7 +228,15 @@
       const $=id=>document.getElementById(id);
       const E={from:$('from'),to:$('to'),fromSugs:$('fromSugs'),toSugs:$('toSugs'),searchBtn:$('searchBtn'),swapBtn:$('swapBtn'),favBtn:$('favBtn'),searchOut:$('searchOut'),favs:$('favs'),favEmpty:$('favEmpty'),form:$('form')};
 
-      function getFavs(){try{return JSON.parse(localStorage.getItem('entur-favs')||'[]');}catch{return [];}}
+      function migrateFav(f){
+        if(!f||typeof f!=='object')return f;
+        if(typeof f.index!=='number')f.index=500;
+        if(typeof f.maxDepartures!=='number'||f.maxDepartures<1)f.maxDepartures=5;
+        if(typeof f.keepAfterDepartureMinutes!=='number'||f.keepAfterDepartureMinutes<0)f.keepAfterDepartureMinutes=30;
+        if(!Array.isArray(f.priorityBoosts))f.priorityBoosts=[];
+        return f;
+      }
+      function getFavs(){try{const arr=JSON.parse(localStorage.getItem('entur-favs')||'[]');return(Array.isArray(arr)?arr:[]).map(migrateFav);}catch{return [];}}
       function saveFavs(){localStorage.setItem('entur-favs',JSON.stringify(favs));}
 
       // ---- API ----
@@ -179,8 +258,16 @@
         }).filter(Boolean).filter(p=>{const k=p.id+'-'+p.label;if(seen.has(k))return false;seen.add(k);return true;});
       }
 
-      async function getTrips(from,to){
-        const q=`{trip(from:${locIn(from)},to:${locIn(to)},numTripPatterns:6){tripPatterns{startTime duration walkDistance legs{mode distance expectedStartTime expectedEndTime fromPlace{name}toPlace{name}line{id name publicCode authority{name}}fromEstimatedCall{realtime aimedDepartureTime expectedDepartureTime actualDepartureTime quay{id name}}toEstimatedCall{aimedDepartureTime expectedDepartureTime actualDepartureTime quay{id name}}}}}}`;
+      async function getTrips(from,to,opts){
+        opts=opts||{};
+        const num=Math.max(1,Math.min(50,opts.numTripPatterns|0||6));
+        const params=[`from:${locIn(from)}`,`to:${locIn(to)}`,`numTripPatterns:${num}`];
+        if(opts.dateTime)params.push(`dateTime:${gql(opts.dateTime)}`);
+        if(opts.searchWindow){
+          const sw=Math.max(1,Math.min(1440,opts.searchWindow|0));
+          params.push(`searchWindow:${sw}`);
+        }
+        const q=`{trip(${params.join(',')}){tripPatterns{startTime duration walkDistance legs{mode distance expectedStartTime expectedEndTime fromPlace{name}toPlace{name}line{id name publicCode authority{name}}fromEstimatedCall{realtime aimedDepartureTime expectedDepartureTime actualDepartureTime quay{id name}}toEstimatedCall{aimedDepartureTime expectedDepartureTime actualDepartureTime quay{id name}}}}}}`;
         const r=await fetch(PLANNER,{method:'POST',headers:{'Content-Type':'application/json','ET-Client-Name':CLIENT},body:JSON.stringify({query:q})});
         if(!r.ok)throw new Error('Planlegger-feil ('+r.status+')');
         const p=await r.json();
@@ -199,6 +286,73 @@
       function arrStop(l){return(l.toEstimatedCall&&l.toEstimatedCall.quay&&l.toEstimatedCall.quay.name)||(l.toPlace&&l.toPlace.name)||'Ukjent';}
       function depTime(l,fallback){return(l.fromEstimatedCall&&(l.fromEstimatedCall.actualDepartureTime||l.fromEstimatedCall.expectedDepartureTime))||l.expectedStartTime||fallback;}
       function esc(v){return String(v||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+      // Status for en reise: 'future' (avgang i fremtiden), 'departed' (avgått, ikke ankommet), 'arrived' (ankommet destinasjon)
+      function tripStatus(t){
+        if(!t||!t.legs||!t.legs.length)return'arrived';
+        const now=Date.now();
+        const arr=Date.parse(t.legs[t.legs.length-1].expectedEndTime);
+        if(isFinite(arr)&&arr<now)return'arrived';
+        const transit=t.legs.filter(isTransit),first=transit[0]||t.legs[0];
+        const dep=Date.parse(depTime(first,t.startTime));
+        if(isFinite(dep)&&dep<now)return'departed';
+        return'future';
+      }
+      // Stabil nøkkel for en reise — brukt til å unngå duplikater ved sammenslåing
+      function tripKey(t){
+        if(!t||!t.legs||!t.legs.length)return t&&t.startTime||'';
+        const l=t.legs[0];
+        return(t.startTime||'')+'|'+(l.line&&l.line.id||l.mode||'');
+      }
+      // Returner ankomsttid for et leg (for delstrekninger)
+      function legArrTime(l){return(l.toEstimatedCall&&(l.toEstimatedCall.actualDepartureTime||l.toEstimatedCall.expectedDepartureTime))||l.expectedEndTime;}
+
+      // ---- Prioritet / boost ----
+      // Sjekk om en boost er aktiv på gitt tidspunkt
+      function isBoostActive(b,nowMs){
+        if(!b||typeof b!=='object')return false;
+        const now=new Date(nowMs);
+        if(b.type==='once'){
+          const s=Date.parse(b.startAt),e=Date.parse(b.endAt);
+          return isFinite(s)&&isFinite(e)&&s<=nowMs&&nowMs<e;
+        }
+        if(b.type==='weekly'){
+          const dow=now.getDay(); // 0=Søn..6=Lør
+          if(!Array.isArray(b.daysOfWeek)||!b.daysOfWeek.includes(dow))return false;
+          const[sh,sm]=String(b.startTime||'00:00').split(':').map(Number);
+          const[eh,em]=String(b.endTime||'00:00').split(':').map(Number);
+          if(![sh,sm,eh,em].every(Number.isFinite))return false;
+          const cur=now.getHours()*60+now.getMinutes();
+          const start=sh*60+sm,end=eh*60+em;
+          if(start===end)return false;
+          if(start<end)return cur>=start&&cur<end;
+          // krysser midnatt
+          return cur>=start||cur<end;
+        }
+        return false;
+      }
+      // Effektiv indeks = base-indeks minus summen av aktive booster
+      function effectiveIndex(fav,nowMs){
+        const base=typeof fav.index==='number'?fav.index:500;
+        let sum=0;
+        (fav.priorityBoosts||[]).forEach(b=>{if(isBoostActive(b,nowMs))sum+=Math.max(0,Number(b.boost)||0);});
+        return base-sum;
+      }
+      // Returner sortert kopi av favs (lavere effektiv indeks = høyere prioritet = først)
+      function sortedFavs(){
+        const now=Date.now();
+        return favs.slice().sort((a,b)=>{
+          const da=effectiveIndex(a,now)-effectiveIndex(b,now);
+          if(da!==0)return da;
+          // sekundærsortering: stabil rekkefølge etter addedAt
+          return(a.addedAt||'').localeCompare(b.addedAt||'');
+        });
+      }
+      // Hash som endrer seg når aktive-boost-tilstand eller effektiv rekkefølge endres
+      function favsOrderHash(){
+        const now=Date.now();
+        return sortedFavs().map(f=>f.id+':'+effectiveIndex(f,now)).join('|');
+      }
 
       // ---- Suggestions ----
       function suggest(field,value){
@@ -285,56 +439,292 @@
       function addFav(){
         if(!fromPlace||!toPlace)return;
         if(favs.some(f=>f.from.id===fromPlace.id&&f.to.id===toPlace.id))return;
-        favs.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),from:fromPlace,to:toPlace,addedAt:new Date().toISOString()});
+        favs.unshift(migrateFav({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),from:fromPlace,to:toPlace,addedAt:new Date().toISOString()}));
         saveFavs();renderFavs();updateFavBtn();
       }
       function removeFav(id){
         const idx=favs.findIndex(f=>f.id===id);
         if(idx<0)return;
-        favs.splice(idx,1);saveFavs();renderFavs();
+        favs.splice(idx,1);
+        delete favDataCache[id];delete favExpanded[id];delete favSettingsOpen[id];delete favBoostDraft[id];
+        saveFavs();saveFavCache();renderFavs();
         updateFavBtn();
+      }
+
+      // ---- Export / Import ----
+      // Validering: 'from' og 'to' må ha id+label. Hvis ikke NSR:StopPlace, må koordinater
+      // være endelige tall (de blir interpolert direkte i GraphQL og er ikke escapet).
+      function validPlace(p){
+        if(!p||typeof p!=='object')return false;
+        if(typeof p.id!=='string'||!p.id)return false;
+        if(typeof p.label!=='string'||!p.label)return false;
+        if(!p.id.startsWith('NSR:StopPlace:')){
+          if(!p.coordinates||typeof p.coordinates!=='object')return false;
+          if(!Number.isFinite(Number(p.coordinates.lat))||!Number.isFinite(Number(p.coordinates.lon)))return false;
+        }
+        return true;
+      }
+      function validBoost(b){
+        if(!b||typeof b!=='object')return false;
+        if(b.type!=='weekly'&&b.type!=='once')return false;
+        if(!Number.isFinite(Number(b.boost)))return false;
+        if(b.type==='weekly'){
+          if(!Array.isArray(b.daysOfWeek))return false;
+          if(!b.daysOfWeek.every(d=>Number.isInteger(d)&&d>=0&&d<=6))return false;
+          const tre=/^(?:[01]?\d|2[0-3]):[0-5]\d$/;
+          if(!tre.test(String(b.startTime||'')))return false;
+          if(!tre.test(String(b.endTime||'')))return false;
+        }else{
+          if(typeof b.startAt!=='string'||typeof b.endAt!=='string')return false;
+          if(!isFinite(Date.parse(b.startAt))||!isFinite(Date.parse(b.endAt)))return false;
+        }
+        return true;
+      }
+      function sanitizeImportedFav(raw){
+        if(!raw||typeof raw!=='object')return null;
+        if(!validPlace(raw.from)||!validPlace(raw.to))return null;
+        // Bygg en ren favoritt — ignorer ukjente felter
+        const f={
+          id:typeof raw.id==='string'?raw.id:'',
+          from:{id:raw.from.id,label:raw.from.label,layer:raw.from.layer||'',category:raw.from.category||'',coordinates:raw.from.coordinates?{lat:Number(raw.from.coordinates.lat),lon:Number(raw.from.coordinates.lon)}:undefined},
+          to:{id:raw.to.id,label:raw.to.label,layer:raw.to.layer||'',category:raw.to.category||'',coordinates:raw.to.coordinates?{lat:Number(raw.to.coordinates.lat),lon:Number(raw.to.coordinates.lon)}:undefined},
+          addedAt:typeof raw.addedAt==='string'?raw.addedAt:new Date().toISOString(),
+          index:Number.isFinite(Number(raw.index))?Number(raw.index)|0:500,
+          maxDepartures:Number.isFinite(Number(raw.maxDepartures))&&raw.maxDepartures>0?Number(raw.maxDepartures)|0:5,
+          keepAfterDepartureMinutes:Number.isFinite(Number(raw.keepAfterDepartureMinutes))&&raw.keepAfterDepartureMinutes>=0?Number(raw.keepAfterDepartureMinutes)|0:30,
+          priorityBoosts:Array.isArray(raw.priorityBoosts)?raw.priorityBoosts.filter(validBoost).map(b=>({
+            id:typeof b.id==='string'&&b.id?b.id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),
+            label:typeof b.label==='string'?b.label.slice(0,80):'',
+            type:b.type,
+            boost:Math.max(0,Number(b.boost)|0),
+            ...(b.type==='weekly'?{daysOfWeek:b.daysOfWeek.slice(),startTime:b.startTime,endTime:b.endTime}:{startAt:b.startAt,endAt:b.endAt})
+          })):[]
+        };
+        return f;
+      }
+      function exportFavs(){
+        const payload={version:1,exportedAt:new Date().toISOString(),favorites:favs};
+        const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a');
+        a.href=url;a.download=`entur-favoritter-${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(a);a.click();document.body.removeChild(a);
+        setTimeout(()=>URL.revokeObjectURL(url),1000);
+        showFavStatus(`Eksporterte ${favs.length} favoritter.`);
+      }
+      function triggerImport(){
+        const inp=document.createElement('input');
+        inp.type='file';inp.accept='application/json,.json';inp.style.display='none';
+        inp.onchange=()=>{
+          if(inp.files&&inp.files[0])readImportFile(inp.files[0]);
+          if(inp.parentNode)inp.parentNode.removeChild(inp);
+        };
+        document.body.appendChild(inp);inp.click();
+      }
+      function readImportFile(file){
+        if(file.size>2*1024*1024){showFavStatus('Filen er for stor (maks 2 MB).',true);return;}
+        const reader=new FileReader();
+        reader.onload=()=>{
+          try{
+            const parsed=JSON.parse(String(reader.result||''));
+            // Aksepter både array og {favorites:[]} format
+            const list=Array.isArray(parsed)?parsed:(parsed&&Array.isArray(parsed.favorites)?parsed.favorites:null);
+            if(!list)throw new Error('Ugyldig format — forventer JSON-array eller objekt med «favorites»-array.');
+            const cleaned=list.map(sanitizeImportedFav).filter(Boolean);
+            if(!cleaned.length)throw new Error('Fant ingen gyldige favoritter i filen.');
+            // Beregn flettestatistikk
+            let nyeFavs=0,oppdaterte=0;
+            const result=favs.slice();
+            cleaned.forEach(imp=>{
+              const exIdx=result.findIndex(x=>x.from.id===imp.from.id&&x.to.id===imp.to.id);
+              if(exIdx>=0){
+                // Behold eksisterende id og addedAt — synk innstillingene fra import
+                const ex=result[exIdx];
+                result[exIdx]={...ex,index:imp.index,maxDepartures:imp.maxDepartures,keepAfterDepartureMinutes:imp.keepAfterDepartureMinutes,priorityBoosts:imp.priorityBoosts};
+                oppdaterte++;
+              }else{
+                // Generer ny id om den kolliderer (eller mangler)
+                if(!imp.id||result.some(x=>x.id===imp.id))imp.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+                result.push(imp);
+                nyeFavs++;
+              }
+            });
+            const msg=`Importer ${cleaned.length} favoritter? ${nyeFavs} ny${nyeFavs===1?'':'e'}, ${oppdaterte} eksisterende oppdateres.${cleaned.length<list.length?` (${list.length-cleaned.length} hoppet over)`:''}`;
+            if(!confirm(msg))return;
+            favs.splice(0,favs.length,...result);
+            saveFavs();renderFavs();updateFavBtn();
+            showFavStatus(`Importerte ${cleaned.length}: ${nyeFavs} nye, ${oppdaterte} oppdaterte.`);
+          }catch(err){
+            showFavStatus('Kunne ikke importere: '+(err.message||'ukjent feil'),true);
+          }
+        };
+        reader.onerror=()=>showFavStatus('Kunne ikke lese fil.',true);
+        reader.readAsText(file);
+      }
+      function showFavStatus(msg,isError){
+        let s=document.getElementById('favStatus');
+        if(!s){s=document.createElement('div');s.id='favStatus';s.className='fav-status';E.favs.insertBefore(s,E.favs.firstChild);}
+        s.textContent=msg;s.classList.toggle('error',!!isError);s.style.display='block';
+        clearTimeout(s._t);s._t=setTimeout(()=>{if(s.parentNode)s.parentNode.removeChild(s);},5000);
       }
 
       // ---- Favorites ----
       const favDataCache={};
       const favFetching=new Set();
+      const favExpanded={}; // fav.id -> bool (mangler = expanded by default)
+      const favSettingsOpen={}; // fav.id -> bool (mangler = lukket)
+      const favBoostDraft={}; // fav.id -> draft boost-objekt (når brukeren redigerer)
+      let lastOrderHash='';
+      const FAV_CACHE_KEY='entur-fav-cache';
+
+      // Er en cachet trip fortsatt innenfor retensjonsvinduet?
+      function tripWithinRetention(t,keepMs,nowMs){
+        if(!t||!t.legs||!Array.isArray(t.legs)||!t.legs.length)return false;
+        const transit=t.legs.filter(isTransit),first=transit[0]||t.legs[0];
+        const depMs=Date.parse(depTime(first,t.startTime));
+        if(!isFinite(depMs))return false;
+        return(nowMs-depMs)<keepMs;
+      }
+      // Persister trip-cache til localStorage — kun reiser fortsatt innenfor retensjon
+      function saveFavCache(){
+        try{
+          const now=Date.now();
+          const out={};
+          for(const fav of favs){
+            const d=favDataCache[fav.id];
+            if(!d||!Array.isArray(d.trips)||!d.trips.length)continue;
+            const keepMs=Math.max(0,fav.keepAfterDepartureMinutes|0)*60000;
+            const valid=d.trips.filter(t=>tripWithinRetention(t,keepMs,now));
+            if(valid.length)out[fav.id]={trips:valid,fetchedAt:d.fetchedAt||now};
+          }
+          localStorage.setItem(FAV_CACHE_KEY,JSON.stringify(out));
+        }catch{ /* localStorage kan være full eller utilgjengelig — ignorer */ }
+      }
+      // Last persistert cache inn i favDataCache, men filtrer ut utløpte trips
+      function loadFavCache(){
+        try{
+          const raw=localStorage.getItem(FAV_CACHE_KEY);
+          if(!raw)return;
+          const parsed=JSON.parse(raw);
+          if(!parsed||typeof parsed!=='object')return;
+          const now=Date.now();
+          for(const fav of favs){
+            const entry=parsed[fav.id];
+            if(!entry||!Array.isArray(entry.trips))continue;
+            const keepMs=Math.max(0,fav.keepAfterDepartureMinutes|0)*60000;
+            const valid=entry.trips.filter(t=>tripWithinRetention(t,keepMs,now));
+            if(valid.length)favDataCache[fav.id]={trips:valid,fetchedAt:Number(entry.fetchedAt)||now,error:null};
+          }
+        }catch{ /* korrupt cache — ignorer */ }
+      }
 
       async function loadFavData(fav){
         if(favFetching.has(fav.id))return;
         favFetching.add(fav.id);
         try{
-          const t=await getTrips(fav.from,fav.to);
-          favDataCache[fav.id]={trips:t,fetchedAt:Date.now(),error:null};
+          // Spør med dateTime i fortiden for å fange opp avganger som allerede har gått,
+          // men fortsatt er innenfor retensjonsvinduet
+          const keepMin=Math.max(0,fav.keepAfterDepartureMinutes|0);
+          const opts=keepMin>0?{
+            dateTime:new Date(Date.now()-keepMin*60000).toISOString(),
+            searchWindow:Math.min(1440,keepMin+120), // dekk fortid + ~2t fremover, cap 24t
+            numTripPatterns:Math.min(20,Math.max(8,(fav.maxDepartures|0)*2+4))
+          }:{numTripPatterns:Math.min(20,Math.max(6,(fav.maxDepartures|0)+3))};
+          const fresh=await getTrips(fav.from,fav.to,opts);
+          // Behold reiser fra forrige cache som fortsatt er innenfor retensjonsvinduet og ikke finnes i ny data
+          const old=(favDataCache[fav.id]&&favDataCache[fav.id].trips)||[];
+          const freshKeys=new Set(fresh.map(tripKey));
+          const now=Date.now();
+          const keepMs=keepMin*60000;
+          const carryOver=old.filter(t=>{
+            if(freshKeys.has(tripKey(t)))return false;
+            const transit=t.legs.filter(isTransit),first=transit[0]||t.legs[0];
+            const dep=Date.parse(depTime(first,t.startTime));
+            return isFinite(dep)&&dep<=now&&(now-dep)<keepMs;
+          });
+          const merged=[...carryOver,...fresh].sort((a,b)=>Date.parse(a.startTime)-Date.parse(b.startTime));
+          favDataCache[fav.id]={trips:merged,fetchedAt:Date.now(),error:null};
+          saveFavCache();
         }catch(err){
           favDataCache[fav.id]={trips:favDataCache[fav.id]?favDataCache[fav.id].trips:[],fetchedAt:Date.now(),error:err.message||'Kunne ikke hente avganger.'};
         }finally{favFetching.delete(fav.id);}
         renderFavs();
       }
 
+      // SVG-ikon (to motsatte piler — signaliserer import/eksport)
+      function favIoIconHtml(){
+        return`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 4v16"/><path d="M21 8l-4-4-4 4"/><path d="M7 20V4"/><path d="M3 16l4 4 4-4"/></svg>`;
+      }
+      // Bygger ikon-knapp + dropdown-meny. canExport=false fjerner Eksporter-valget.
+      function favIoToolsHtml(canExport){
+        const items=[];
+        if(canExport)items.push(`<button type="button" data-act="export">Eksporter</button>`);
+        items.push(`<button type="button" data-act="import">Importer</button>`);
+        const title=canExport?'Importer / eksporter favoritter':'Importer favoritter';
+        return`<span class="favs-tools"><button class="io-btn" type="button" title="${title}" aria-haspopup="menu" aria-expanded="false">${favIoIconHtml()}</button><div class="io-menu" role="menu" hidden>${items.join('')}</div></span>`;
+      }
+      // Kobler opp handlers for ikon + meny i et gitt rotelement
+      function wireFavIoTools(root){
+        const btn=root.querySelector('.io-btn'),menu=root.querySelector('.io-menu');
+        if(!btn||!menu)return;
+        btn.onclick=e=>{
+          e.stopPropagation();
+          const willOpen=menu.hidden;
+          // Lukk alle andre åpne menyer først
+          document.querySelectorAll('.favs-tools .io-menu:not([hidden])').forEach(m=>{if(m!==menu)m.hidden=true;});
+          document.querySelectorAll('.favs-tools .io-btn.open').forEach(b=>{if(b!==btn)b.classList.remove('open');});
+          menu.hidden=!willOpen;
+          btn.classList.toggle('open',willOpen);
+          btn.setAttribute('aria-expanded',willOpen?'true':'false');
+        };
+        menu.querySelectorAll('button[data-act]').forEach(b=>{
+          b.onclick=e=>{
+            e.stopPropagation();
+            menu.hidden=true;
+            btn.classList.remove('open');
+            btn.setAttribute('aria-expanded','false');
+            if(b.dataset.act==='export')exportFavs();
+            else if(b.dataset.act==='import')triggerImport();
+          };
+        });
+      }
+
       function renderFavs(){
+        lastOrderHash=favsOrderHash();
         E.favs.innerHTML='';
         if(!favs.length){
-          E.favs.innerHTML=`<div class="favs-title">Dine favoritter</div>
+          E.favs.innerHTML=`<div class="favs-title-row"><span class="favs-title">Dine favoritter</span>${favIoToolsHtml(false)}</div>
             <div class="fav-empty"><span class="star">☆</span><h3>Ingen favoritter</h3><p>Søk etter en rute til høyre og trykk «Lagre favoritt» for å legge den til her. Du vil da se kommende avgangstider for favorittene dine.</p></div>`;
+          wireFavIoTools(E.favs.querySelector('.favs-title-row'));
           return;
         }
-        const title=document.createElement('div');title.className='favs-title';title.textContent='Dine favoritter ('+favs.length+')';
-        E.favs.appendChild(title);
+        const titleRow=document.createElement('div');titleRow.className='favs-title-row';
+        titleRow.innerHTML=`<span class="favs-title">Dine favoritter (${favs.length})</span>${favIoToolsHtml(true)}`;
+        wireFavIoTools(titleRow);
+        E.favs.appendChild(titleRow);
 
-        favs.forEach(fav=>{
+        const nowMs=Date.now();
+        sortedFavs().forEach(fav=>{
           if(!favDataCache[fav.id])loadFavData(fav);
           const card=document.createElement('div');card.className='fav-card';
 
-          // head
+          // head — viser rangering og evt. aktiv-boost
+          const eff=effectiveIndex(fav,nowMs);
+          const activeBoostSum=(fav.priorityBoosts||[]).filter(b=>isBoostActive(b,nowMs)).reduce((s,b)=>s+Math.max(0,Number(b.boost)||0),0);
+          const boostBadge=activeBoostSum>0?`<span class="fav-boost-badge" title="Aktiv prioritetsboost">⚡ −${activeBoostSum}</span>`:'';
+          const rankBadge=`<span class="fav-rank-badge" title="Effektiv rangering (base ${fav.index})">#${eff}</span>`;
           const head=document.createElement('button');head.className='fav-head';head.type='button';
-          head.innerHTML=`<div class="fav-head-info"><div class="fav-head-title"><span style="color:#eab308;flex-shrink:0">★</span>${esc(fav.from.label.split(',')[0])} → ${esc(fav.to.label.split(',')[0])}</div><div class="fav-head-sub">${esc(fav.from.label)} → ${esc(fav.to.label)}</div></div><svg class="fav-head-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>`;
+          head.innerHTML=`<div class="fav-head-info"><div class="fav-head-title"><span style="color:#eab308;flex-shrink:0">★</span>${esc(fav.from.label.split(',')[0])} → ${esc(fav.to.label.split(',')[0])}${rankBadge}${boostBadge}</div><div class="fav-head-sub">${esc(fav.from.label)} → ${esc(fav.to.label)}</div></div><svg class="fav-head-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>`;
 
           const body=document.createElement('div');body.className='fav-body';
-          let expanded=true;
+          const expanded=favExpanded[fav.id]!==false; // default true
+          body.style.display=expanded?'block':'none';
+          head.querySelector('svg').classList.toggle('open',expanded);
           head.onclick=()=>{
-            expanded=!expanded;
-            body.style.display=expanded?'block':'none';
-            head.querySelector('svg').classList.toggle('open',expanded);
+            const next=favExpanded[fav.id]===false; // currently collapsed -> expand
+            favExpanded[fav.id]=next;
+            body.style.display=next?'block':'none';
+            head.querySelector('svg').classList.toggle('open',next);
           };
 
           card.appendChild(head);
@@ -347,30 +737,236 @@
 
       function renderFavBody(body,fav){
         const d=favDataCache[fav.id];
-        if(!d){body.innerHTML='<div class="fav-loading">Henter avganger...</div>';return;}
-        if(d.error){body.innerHTML=`<div class="fav-error"><span>⚠ ${esc(d.error)}</span><button class="retry-fav">Prøv igjen</button></div>`;body.querySelector('.retry-fav').onclick=e=>{e.stopPropagation();loadFavData(fav);};return;}
-        const trips=d.trips||[];
-        if(!trips.length){body.innerHTML='<div class="fav-loading">Ingen avganger funnet akkurat nå.</div>';return;}
+        // Hjelper: legg til standard footer + innstillingspanel
+        const footerAndSettings=()=>renderFavFooter(fav)+(favSettingsOpen[fav.id]?renderFavSettings(fav):'');
+        const wireFooter=()=>wireFavFooter(body,fav);
+        if(!d){body.innerHTML='<div class="fav-loading">Henter avganger...</div>'+footerAndSettings();wireFooter();return;}
+        if(d.error){body.innerHTML=`<div class="fav-error"><span>⚠ ${esc(d.error)}</span><button class="retry-fav">Prøv igjen</button></div>`+footerAndSettings();body.querySelector('.retry-fav').onclick=e=>{e.stopPropagation();loadFavData(fav);};wireFooter();return;}
 
+        const now=Date.now();
+        const keepMs=Math.max(0,fav.keepAfterDepartureMinutes|0)*60000;
+        // Filtrer: behold reiser hvis (now - dep) < keepMs (dvs. enten fremtidig, eller innenfor retensjon)
+        const trips=(d.trips||[]).filter(t=>{
+          if(!t||!t.legs||!t.legs.length)return false;
+          const transit=t.legs.filter(isTransit),first=transit[0]||t.legs[0];
+          const depMs=Date.parse(depTime(first,t.startTime));
+          if(!isFinite(depMs))return false;
+          return(now-depMs)<keepMs;
+        });
+        if(!trips.length){
+          body.innerHTML='<div class="fav-loading">Ingen avganger funnet akkurat nå.</div>'+footerAndSettings();
+          wireFooter();
+          return;
+        }
+
+        const maxN=Math.max(1,fav.maxDepartures|0);
+        const shown=trips.slice(0,maxN);
         let html='';
-        trips.slice(0,5).forEach(t=>{
+        shown.forEach(t=>{
           const transit=t.legs.filter(isTransit),first=transit[0]||t.legs[0];
           const dp=depTime(first,t.startTime);
-          html+=`<div class="fav-dep"><div class="fav-dep-time"><div class="t">${fmtTime(dp)}</div><div class="r">${relTime(dp)}</div></div><div class="fav-dep-info"><span class="fav-dep-line">${esc(legTitle(first))}</span><div class="fav-dep-stop">${esc(depStop(first))}</div><div class="fav-dep-arrival">Ankomst ${fmtTime(t.legs[t.legs.length-1].expectedEndTime)} · ${durStr(t.duration)}${transit.length>1?`<span class="fav-dep-change">· ${transit.length-1} bytte${transit.length-2?'r':''}</span>`:''}</div></div></div>`;
+          const arr=t.legs[t.legs.length-1].expectedEndTime;
+          const depMs=Date.parse(dp);
+          const removeAtMs=isFinite(depMs)?depMs+keepMs:0;
+          const depCls=isFinite(depMs)&&depMs<now?' departed':'';
+          html+=`<div class="fav-dep${depCls}" data-dep="${esc(dp||'')}" data-remove-at="${removeAtMs}"><div class="fav-dep-time"><div class="t">${fmtTime(dp)}</div><div class="r" data-rel="${esc(dp||'')}">${relTime(dp)}</div></div><div class="fav-dep-info"><span class="fav-dep-line">${esc(legTitle(first))}</span><div class="fav-dep-stop">${esc(depStop(first))}</div><div class="fav-dep-arrival">Ankomst ${fmtTime(arr)} · ${durStr(t.duration)}${transit.length>1?`<span class="fav-dep-change">· ${transit.length-1} bytte${transit.length-2?'r':''}</span>`:''}</div></div></div>`;
 
-          // Transfer legs
+          // Delstrekninger (bytter) — med live rel-tid og egen departed-tilstand
           if(transit.length>1){
             transit.slice(1).forEach(leg=>{
               const ldp=depTime(leg,t.startTime);
-              html+=`<div class="fav-transfer"><div class="xfer-label">↳ Bytte <span class="xfer-line">${esc(legTitle(leg))}</span></div><div class="xfer-detail">Avgang fra <b>${esc(depStop(leg))}</b> kl. <b>${fmtTime(ldp)}</b> → ${esc(arrStop(leg))}</div></div>`;
+              const ldepMs=Date.parse(ldp);
+              const tcls=isFinite(ldepMs)&&ldepMs<now?' departed':'';
+              html+=`<div class="fav-transfer${tcls}" data-dep="${esc(ldp||'')}"><div class="xfer-label">↳ Bytte <span class="xfer-line">${esc(legTitle(leg))}</span></div><div class="xfer-detail">Avgang fra <b>${esc(depStop(leg))}</b> kl. <b>${fmtTime(ldp)}</b><span class="xfer-rel" data-rel="${esc(ldp||'')}">${relTime(ldp)}</span> → ${esc(arrStop(leg))}</div></div>`;
             });
           }
         });
-        if(trips.length>5)html+=`<div class="fav-loading">+${trips.length-5} flere avganger</div>`;
-        html+=`<div class="fav-actions"><button class="ref">↻ Oppdater</button><button class="del">Fjern favoritt</button></div>`;
+        if(trips.length>shown.length)html+=`<div class="fav-loading">+${trips.length-shown.length} flere avganger</div>`;
+        html+=footerAndSettings();
         body.innerHTML=html;
-        body.querySelector('.ref').onclick=e=>{e.stopPropagation();loadFavData(fav);};
-        body.querySelector('.del').onclick=e=>{e.stopPropagation();removeFav(fav.id);};
+        wireFooter();
+      }
+
+      // Felles footer-HTML (oppdater / innstillinger / fjern)
+      function renderFavFooter(fav){
+        const settingsActive=favSettingsOpen[fav.id]?' active':'';
+        return`<div class="fav-actions"><button class="ref">↻ Oppdater</button><button class="cog${settingsActive}" title="Innstillinger">⚙ Innstillinger</button><button class="del">Fjern favoritt</button></div>`;
+      }
+      function wireFavFooter(body,fav){
+        const ref=body.querySelector('.ref');if(ref)ref.onclick=e=>{e.stopPropagation();loadFavData(fav);};
+        const cog=body.querySelector('.cog');if(cog)cog.onclick=e=>{e.stopPropagation();favSettingsOpen[fav.id]=!favSettingsOpen[fav.id];renderFavBody(body,fav);};
+        const del=body.querySelector('.del');if(del)del.onclick=e=>{e.stopPropagation();removeFav(fav.id);};
+        if(favSettingsOpen[fav.id])wireFavSettings(body,fav);
+      }
+
+      // ---- Settings panel ----
+      function renderFavSettings(fav){
+        const hours=Math.floor((fav.keepAfterDepartureMinutes||0)/60);
+        const minutes=(fav.keepAfterDepartureMinutes||0)%60;
+        const boostsHtml=(fav.priorityBoosts||[]).map(b=>renderBoostRow(fav,b)).join('');
+        const draft=favBoostDraft[fav.id];
+        const editorHtml=draft?renderBoostEditor(fav,draft):'';
+        return`<div class="fav-settings">
+          <div class="row"><label for="s-idx-${fav.id}">Rangering<span class="hint">Lavere = høyere prioritet. Negativ tillatt.</span></label><input id="s-idx-${fav.id}" class="s-idx" type="number" step="1" value="${Number(fav.index)}"></div>
+          <div class="row"><label for="s-max-${fav.id}">Maks avganger<span class="hint">Antall kommende avganger som vises</span></label><input id="s-max-${fav.id}" class="s-max" type="number" min="1" step="1" value="${Number(fav.maxDepartures)}"></div>
+          <div class="row"><label>Behold etter avgang<span class="hint">Hvor lenge en avgang vises etter avgangstid</span></label><div class="duo"><input class="s-keep-h" type="number" min="0" step="1" value="${hours}"><span class="unit">t</span><input class="s-keep-m" type="number" min="0" max="59" step="1" value="${minutes}"><span class="unit">min</span></div></div>
+          <h4>Tidsintervall for økt prioritet</h4>
+          <div class="fav-boosts">${boostsHtml||'<div class="fav-loading" style="padding:8px 0">Ingen boost-intervall.</div>'}</div>
+          ${editorHtml||'<button class="fav-boost-add" type="button">+ Legg til boost-intervall</button>'}
+        </div>`;
+      }
+      function renderBoostRow(fav,b){
+        const nowMs=Date.now();
+        const active=isBoostActive(b,nowMs);
+        let descr='';
+        if(b.type==='weekly'){
+          const dayNames=['Søn','Man','Tir','Ons','Tor','Fre','Lør'];
+          const days=(b.daysOfWeek||[]).slice().sort((a,b)=>((a+6)%7)-((b+6)%7)).map(d=>dayNames[d]).join(', ')||'Ingen dager';
+          descr=`${esc(days)} kl. ${esc(b.startTime||'')}–${esc(b.endTime||'')}`;
+        }else if(b.type==='once'){
+          const fmt=v=>{const d=new Date(v);return isNaN(d.getTime())?'?':d.toLocaleString('nb-NO',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});};
+          descr=`Én gang: ${esc(fmt(b.startAt))} → ${esc(fmt(b.endAt))}`;
+        }
+        const label=b.label?`<b>${esc(b.label)}</b> · `:'';
+        const activeNow=active?'<span class="active-now"> · ⚡ aktiv nå</span>':'';
+        return`<div class="fav-boost${active?' active':''}" data-boost-id="${esc(b.id)}"><div><div class="fav-boost-info">${label}${descr}${activeNow}</div><div class="fav-boost-meta">Boost: −${Math.max(0,Number(b.boost)||0)}</div></div><div class="fav-boost-actions"><button class="b-edit" type="button">Rediger</button><button class="b-del" type="button">Slett</button></div></div>`;
+      }
+      function renderBoostEditor(fav,draft){
+        const isWeekly=draft.type==='weekly';
+        const dayNames=['M','Ti','O','To','F','L','S']; // visning (man-søn)
+        const dayCodes=[1,2,3,4,5,6,0]; // tilsvarende getDay-verdier
+        const daysHtml=dayCodes.map((c,i)=>`<button type="button" class="day-btn${(draft.daysOfWeek||[]).includes(c)?' sel':''}" data-day="${c}">${dayNames[i]}</button>`).join('');
+        const weeklyRow=`<div class="be-row"><label>Dager</label><div class="day-picker">${daysHtml}</div></div><div class="be-row"><label>Tidsrom</label><input class="be-start-t" type="time" value="${esc(draft.startTime||'07:00')}"><span class="unit">–</span><input class="be-end-t" type="time" value="${esc(draft.endTime||'09:00')}"></div>`;
+        const onceRow=`<div class="be-row"><label>Fra</label><input class="be-start-d" type="datetime-local" value="${esc(draft.startAt||'')}"></div><div class="be-row"><label>Til</label><input class="be-end-d" type="datetime-local" value="${esc(draft.endAt||'')}"></div>`;
+        return`<div class="fav-boost-edit">
+          <div class="be-row"><label>Navn</label><input class="be-label" type="text" placeholder="F.eks. Morgenrush" value="${esc(draft.label||'')}"></div>
+          <div class="be-row"><label>Type</label><div class="type-toggle"><button type="button" class="be-type-weekly${isWeekly?' sel':''}">Ukentlig</button><button type="button" class="be-type-once${isWeekly?'':' sel'}">Én gang</button></div></div>
+          ${isWeekly?weeklyRow:onceRow}
+          <div class="be-row"><label>Boost</label><input class="be-amount" type="number" min="0" step="1" value="${Math.max(0,Number(draft.boost)||100)}"><span class="unit">poeng trukket fra rangering</span></div>
+          <div class="be-actions"><button type="button" class="cancel">Avbryt</button><button type="button" class="save">Lagre</button></div>
+        </div>`;
+      }
+      function wireFavSettings(body,fav){
+        // Numeriske felt — commit ved 'change' (ved enter eller blur)
+        const idx=body.querySelector('.s-idx');
+        const mx=body.querySelector('.s-max');
+        const kh=body.querySelector('.s-keep-h');
+        const km=body.querySelector('.s-keep-m');
+        if(idx)idx.onchange=()=>{const v=parseInt(idx.value,10);if(Number.isFinite(v)){fav.index=v;saveFavs();renderFavs();}};
+        if(mx)mx.onchange=()=>{const v=parseInt(mx.value,10);fav.maxDepartures=Number.isFinite(v)&&v>0?v:5;saveFavs();renderFavBody(body,fav);};
+        const commitKeep=()=>{
+          const h=Math.max(0,parseInt(kh&&kh.value,10)||0);
+          let m=Math.max(0,parseInt(km&&km.value,10)||0);
+          if(m>59)m=59;
+          const newVal=h*60+m;
+          if(newVal===fav.keepAfterDepartureMinutes){renderFavBody(body,fav);return;}
+          fav.keepAfterDepartureMinutes=newVal;
+          saveFavs();
+          renderFavBody(body,fav); // gjenspeil nytt filter umiddelbart
+          loadFavData(fav); // hent på nytt med oppdatert bakover-vindu
+        };
+        if(kh)kh.onchange=commitKeep;
+        if(km)km.onchange=commitKeep;
+
+        // Add boost
+        const addBtn=body.querySelector('.fav-boost-add');
+        if(addBtn)addBtn.onclick=e=>{
+          e.stopPropagation();
+          favBoostDraft[fav.id]={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),label:'',type:'weekly',boost:100,daysOfWeek:[1,2,3,4,5],startTime:'07:00',endTime:'09:00'};
+          renderFavBody(body,fav);
+        };
+
+        // Eksisterende boost-rader: rediger / slett
+        body.querySelectorAll('.fav-boost').forEach(row=>{
+          const id=row.dataset.boostId;
+          const editBtn=row.querySelector('.b-edit'),delBtn=row.querySelector('.b-del');
+          if(editBtn)editBtn.onclick=e=>{
+            e.stopPropagation();
+            const b=(fav.priorityBoosts||[]).find(x=>x.id===id);
+            if(b){favBoostDraft[fav.id]=JSON.parse(JSON.stringify(b));renderFavBody(body,fav);}
+          };
+          if(delBtn)delBtn.onclick=e=>{
+            e.stopPropagation();
+            fav.priorityBoosts=(fav.priorityBoosts||[]).filter(x=>x.id!==id);
+            saveFavs();renderFavs();
+          };
+        });
+
+        // Boost-editor handlers
+        const editor=body.querySelector('.fav-boost-edit');
+        if(editor){
+          const draft=favBoostDraft[fav.id];
+          const wTypeW=editor.querySelector('.be-type-weekly');
+          const wTypeO=editor.querySelector('.be-type-once');
+          if(wTypeW)wTypeW.onclick=e=>{e.stopPropagation();draft.type='weekly';renderFavBody(body,fav);};
+          if(wTypeO)wTypeO.onclick=e=>{e.stopPropagation();draft.type='once';renderFavBody(body,fav);};
+          editor.querySelectorAll('.day-btn').forEach(btn=>{
+            btn.onclick=e=>{
+              e.stopPropagation();
+              const d=parseInt(btn.dataset.day,10);
+              if(!Array.isArray(draft.daysOfWeek))draft.daysOfWeek=[];
+              const i=draft.daysOfWeek.indexOf(d);
+              if(i>=0)draft.daysOfWeek.splice(i,1);else draft.daysOfWeek.push(d);
+              btn.classList.toggle('sel');
+            };
+          });
+          const cancel=editor.querySelector('.cancel'),save=editor.querySelector('.save');
+          if(cancel)cancel.onclick=e=>{e.stopPropagation();delete favBoostDraft[fav.id];renderFavBody(body,fav);};
+          if(save)save.onclick=e=>{
+            e.stopPropagation();
+            // Les felter inn i draft
+            const elLabel=editor.querySelector('.be-label');
+            const elAmount=editor.querySelector('.be-amount');
+            if(elLabel)draft.label=elLabel.value.trim();
+            if(elAmount){const v=parseInt(elAmount.value,10);draft.boost=Number.isFinite(v)&&v>=0?v:0;}
+            if(draft.type==='weekly'){
+              const s=editor.querySelector('.be-start-t'),en=editor.querySelector('.be-end-t');
+              if(s)draft.startTime=s.value||'07:00';
+              if(en)draft.endTime=en.value||'09:00';
+              delete draft.startAt;delete draft.endAt;
+            }else{
+              const s=editor.querySelector('.be-start-d'),en=editor.querySelector('.be-end-d');
+              if(s)draft.startAt=s.value||'';
+              if(en)draft.endAt=en.value||'';
+              delete draft.daysOfWeek;delete draft.startTime;delete draft.endTime;
+            }
+            // Legg til eller oppdater
+            if(!Array.isArray(fav.priorityBoosts))fav.priorityBoosts=[];
+            const idx=fav.priorityBoosts.findIndex(b=>b.id===draft.id);
+            if(idx>=0)fav.priorityBoosts[idx]=draft;else fav.priorityBoosts.push(draft);
+            delete favBoostDraft[fav.id];
+            saveFavs();renderFavs();
+          };
+        }
+      }
+
+      // Live-tid: oppdaterer relativ-tid og 'departed'-markering uten å re-rendere alt
+      function tickFavTimes(){
+        const now=Date.now();
+        let needsRender=false;
+        // Sjekk om en avgang har overskredet retensjonsperioden — i så fall full re-render
+        document.querySelectorAll('#favs .fav-dep[data-remove-at]').forEach(el=>{
+          const r=Number(el.dataset.removeAt);
+          if(isFinite(r)&&r>0&&r<=now)needsRender=true;
+        });
+        // Sjekk om effektiv rekkefølge (boost-tilstand eller rangering) har endret seg
+        const h=favsOrderHash();
+        if(h!==lastOrderHash)needsRender=true;
+        if(needsRender){renderFavs();return;}
+        // Oppdater alle relativ-tider
+        document.querySelectorAll('#favs [data-rel]').forEach(el=>{
+          el.textContent=relTime(el.dataset.rel);
+        });
+        // Marker hovedavganger som avgått
+        document.querySelectorAll('#favs .fav-dep[data-dep]').forEach(el=>{
+          const dep=Date.parse(el.dataset.dep);
+          if(isFinite(dep)&&dep<now)el.classList.add('departed');
+        });
+        // Marker delstrekninger som avgått
+        document.querySelectorAll('#favs .fav-transfer[data-dep]').forEach(el=>{
+          const dep=Date.parse(el.dataset.dep);
+          if(isFinite(dep)&&dep<now)el.classList.add('departed');
+        });
       }
 
       // ---- Events ----
@@ -383,10 +979,23 @@
       };
       E.from.oninput=()=>{fromPlace=null;suggest('from',E.from.value);E.favBtn.hidden=true;trips=null;};
       E.to.oninput=()=>{toPlace=null;suggest('to',E.to.value);E.favBtn.hidden=true;trips=null;};
-      document.addEventListener('click',e=>{if(!e.target.closest('#fromField'))E.fromSugs.hidden=true;if(!e.target.closest('#toField'))E.toSugs.hidden=true;});
+      document.addEventListener('click',e=>{
+        if(!e.target.closest('#fromField'))E.fromSugs.hidden=true;
+        if(!e.target.closest('#toField'))E.toSugs.hidden=true;
+        if(!e.target.closest('.favs-tools')){
+          document.querySelectorAll('.favs-tools .io-menu:not([hidden])').forEach(m=>m.hidden=true);
+          document.querySelectorAll('.favs-tools .io-btn.open').forEach(b=>{b.classList.remove('open');b.setAttribute('aria-expanded','false');});
+        }
+      });
 
-      // Init
+      // Init: gjenopprett cache fra localStorage før første render (umiddelbart vis tidligere data),
+      // og trigg deretter en fersk API-henting i bakgrunnen for hver favoritt
+      loadFavCache();
       renderFavs();
+      favs.forEach(fav=>loadFavData(fav));
+
+      // Live-tid: oppdater relativ-tid og 'departed'-markering hvert 15 sek
+      setInterval(tickFavTimes,15000);
 
       // Auto-refresh favs every 2 min
       setInterval(()=>{
